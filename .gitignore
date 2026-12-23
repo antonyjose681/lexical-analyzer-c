@@ -1,0 +1,36 @@
+# Build outputs
+build/
+bin/
+out/
+cmake-build-*/
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dylib
+*.dll
+*.exe
+*.out
+lexer
+test_lexer
+
+# Debug symbols & coverage
+*.dSYM/
+*.pdb
+*.ilk
+*.gcno
+*.gcda
+*.gcov
+
+# Editor / IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS artifacts
+.DS_Store
+Thumbs.db
+Desktop.ini

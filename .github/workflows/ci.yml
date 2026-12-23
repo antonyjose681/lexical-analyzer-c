@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  linux:
+    name: Linux (${{ matrix.cc }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        cc: [ gcc, clang ]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build and run tests
+        run: |
+          make CC=${{ matrix.cc }} all
+          make CC=${{ matrix.cc }} test
+
+      - name: Run AddressSanitizer & UBSan
+        run: make CC=${{ matrix.cc }} sanitize
+
+      - name: Verify CLI output formats and error exit codes
+        run: |
+          ./build/lexer --summary examples/tables.c
+          ./build/lexer --format compact examples/sample_valid.c
+          ./build/lexer --format json examples/sample_valid.c | python3 -m json.tool > /dev/null
+          if ./build/lexer examples/sample_errors.c > /dev/null 2>&1; then
+            echo "Expected non-zero exit code on sample_errors.c"
+            exit 1
+          fi
+
+  windows-cmake:
+    name: Windows (MSVC / CMake)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure and build
+        run: |
+          cmake -B build
+          cmake --build build --config Release
+
+      - name: Run CTest
+        run: ctest --test-dir build -C Release --output-on-failure
